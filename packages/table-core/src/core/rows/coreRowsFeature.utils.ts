@@ -1,4 +1,4 @@
-import { flattenBy, hasOwn, makeObjectMap } from '../../utils'
+import { flattenBy, makeObjectMap } from '../../utils'
 import { constructCell } from '../cells/constructCell'
 import { expandRowModel } from '../featureStubs'
 import type { Table_Internal } from '../../types/Table'
@@ -50,9 +50,10 @@ export function table_getRowsInDisplayOrder<
 }
 
 /**
- * Reads and caches this row's value for a column.
+ * Reads this row's value for a column.
  *
- * The value is produced by the column accessor. Missing columns or display
+ * Calls the column accessor on every read, so large tables hold no per-row
+ * copy of their values. Missing columns or display
  * columns without an accessor return `undefined`.
  *
  * @example
@@ -64,23 +65,11 @@ export function row_getValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._valuesCache, columnId)) {
-    return row._valuesCache[columnId]
-  }
-
-  const column = row.table.getColumn(columnId)
-
-  if (!column?.accessorFn) {
-    return undefined
-  }
-
-  row._valuesCache[columnId] = column.accessorFn(row.original, row.index)
-
-  return row._valuesCache[columnId]
+  return row.table.getColumn(columnId)?.accessorFn?.(row.original, row.index)
 }
 
 /**
- * Reads and caches the values used by faceting/grouping for a column.
+ * Reads the values used by faceting/grouping for a column.
  *
  * If the column defines `getUniqueValues`, that result is used. Otherwise the
  * row's accessor value is wrapped in a single-item array.
@@ -94,10 +83,6 @@ export function row_getUniqueValues<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._uniqueValuesCache, columnId)) {
-    return row._uniqueValuesCache[columnId]
-  }
-
   const column = row.table.getColumn(columnId)
 
   if (!column?.accessorFn) {
@@ -105,16 +90,10 @@ export function row_getUniqueValues<
   }
 
   if (!column.columnDef.getUniqueValues) {
-    row._uniqueValuesCache[columnId] = [row.getValue(columnId)]
-    return row._uniqueValuesCache[columnId]
+    return [row.getValue(columnId)]
   }
 
-  row._uniqueValuesCache[columnId] = column.columnDef.getUniqueValues(
-    row.original,
-    row.index,
-  )
-
-  return row._uniqueValuesCache[columnId]
+  return column.columnDef.getUniqueValues(row.original, row.index)
 }
 
 /**

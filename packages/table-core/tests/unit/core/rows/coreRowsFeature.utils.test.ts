@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { columnOrderingFeature, constructTable } from '../../../../src'
 import {
   row_getAllCells,
@@ -97,7 +97,7 @@ function makeNestedTable(
 }
 
 describe('row_getValue', () => {
-  it('should read and cache the accessor value', () => {
+  it('should read the accessor value', () => {
     const table = makeTable(1)
     const row = table.getRowModel().rows[0]!
 
@@ -125,8 +125,8 @@ describe('row_getUniqueValues', () => {
     ])
   })
 
-  it('should prefer getUniqueValues and cache the result per row', () => {
-    const getUniqueValues = vi.fn(() => ['x', 'y'])
+  it('should prefer getUniqueValues', () => {
+    const getUniqueValues = () => ['x', 'y']
     const columns: Array<ColumnDef<typeof features, Person, any>> = [
       { accessorKey: 'firstName', id: 'firstName', getUniqueValues },
     ]
@@ -135,8 +135,6 @@ describe('row_getUniqueValues', () => {
     const row = table.getRowModel().rows[0]!
 
     expect(row_getUniqueValues(row, 'firstName')).toEqual(['x', 'y'])
-    expect(row_getUniqueValues(row, 'firstName')).toEqual(['x', 'y'])
-    expect(getUniqueValues).toHaveBeenCalledTimes(1)
   })
 
   it('should return undefined for unknown columns', () => {

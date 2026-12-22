@@ -264,7 +264,7 @@ describe('createGroupedRowModel multi-level structure', () => {
 })
 
 describe('createGroupedRowModel custom getGroupingValue', () => {
-  it('should merge rows into shared buckets and call getGroupingValue once per row via the grouping values cache', () => {
+  it('should merge rows into shared buckets and call getGroupingValue once per row', () => {
     const data: Array<TestRow> = [
       { status: 'apple', firstName: 'one' },
       { status: 'avocado', firstName: 'two' },
@@ -297,10 +297,6 @@ describe('createGroupedRowModel custom getGroupingValue', () => {
     expect((rowModel.rows[1]! as any).leafRows.length).toBe(1)
 
     // groupBy read each of the 4 rows exactly once
-    expect(getGroupingValue).toHaveBeenCalledTimes(4)
-
-    // Repeated reads hit _groupingValuesCache instead of re-invoking the fn
-    aGroup.leafRows.forEach((row: any) => row.getGroupingValue('status'))
     expect(getGroupingValue).toHaveBeenCalledTimes(4)
   })
 })
@@ -442,8 +438,6 @@ describe('createGroupedRowModel ancestor grouping-value inheritance', () => {
     expect(eastHigh.id).toBe('region:east>level:high')
     // Ancestor grouping column value is inherited on the deeper group row
     expect(eastHigh.getValue('level')).toBe('high')
-    expect(eastHigh.getValue('region')).toBe('east')
-    // Second read hits _valuesCache and stays consistent
     expect(eastHigh.getValue('region')).toBe('east')
 
     const westHigh = rowModel.rows[1]!.subRows[0]!

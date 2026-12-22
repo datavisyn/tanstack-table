@@ -1,6 +1,7 @@
 import type { TableReactivityBindings } from '../reactivity/coreReactivityFeature.types'
 import type { Atom, ReadonlyAtom, ReadonlyStore } from '@tanstack/store'
 import type { CoreFeatures } from '../coreFeatures'
+import type { Column } from '../../types/Column'
 import type { RowModelFns } from '../../types/RowModelFns'
 import type { RowData, Updater } from '../../types/type-utils'
 import type {
@@ -179,6 +180,20 @@ export interface Table_CoreProperties<
    * Prototype cache for Column objects - shared by all columns in this table
    */
   _columnPrototype?: object
+  /**
+   * Column lookup by id for the current `options.columns`. `row.getValue` reads it for every value.
+   */
+  _columnsByIdCache?: {
+    columnDefs: unknown
+    columnsById: Record<string, Column<TFeatures, TData, unknown>>
+  }
+  /**
+   * Column instances by the def they were constructed from, so an unchanged def keeps its instance (and its memos).
+   */
+  _columnInstanceCache?: {
+    defaultColumnDef: unknown
+    columnsByDef: WeakMap<object, Column<TFeatures, TData, unknown>>
+  }
   /**
    * The features that are enabled for the table.
    */

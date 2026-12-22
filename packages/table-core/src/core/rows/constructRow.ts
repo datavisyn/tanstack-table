@@ -1,9 +1,11 @@
-import { makeObjectMap } from '../../utils'
 import type { Table_Internal } from '../../types/Table'
 import type { RowData } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { Row } from '../../types/Row'
 import type { Row_CoreProperties } from './coreRowsFeature.types'
+
+// Shared by all rows without sub-rows. Frozen, so a write fails loudly instead of reaching every row.
+const EMPTY_SUB_ROWS = Object.freeze([]) as unknown as Array<any>
 
 /**
  * Creates or retrieves the row prototype for a table.
@@ -49,14 +51,12 @@ export const constructRow = <
 
   // Only assign instance-specific properties
   row._displayIndexCache = -1
-  row._uniqueValuesCache = makeObjectMap()
-  row._valuesCache = makeObjectMap()
   row.depth = depth
   row.id = id
   row.index = rowIndex
   row.original = original
   row.parentId = parentId
-  row.subRows = subRows ?? []
+  row.subRows = subRows ?? EMPTY_SUB_ROWS
 
   // Initialize instance-specific data (e.g., caches) for features that need it
   const initFns = table._rowInstanceInitFns

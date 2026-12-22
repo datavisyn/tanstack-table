@@ -187,16 +187,7 @@ export function createGroupedRowModelUnmemoized<
             // their inherited grouping values. Columns grouped at deeper
             // levels are still eligible for aggregation here.
             if (groupingIndex !== -1 && groupingIndex <= depth) {
-              if (hasOwn(row._valuesCache, colId)) {
-                return row._valuesCache[colId]
-              }
-
-              if (groupedRows[0]) {
-                row._valuesCache[colId] =
-                  groupedRows[0].getValue(colId) ?? undefined
-              }
-
-              return row._valuesCache[colId]
+              return groupedRows[0]?.getValue(colId) ?? undefined
             }
 
             const aggregationCache = (row as any)._aggregationValuesCache as
@@ -272,30 +263,16 @@ function groupBy<TFeatures extends TableFeatures, TData extends RowData = any>(
 
   // Resolve the column once instead of per row: `table.getColumn` goes
   // through the memoized-API dispatcher, which is far too expensive to sit
-  // inside this per-row loop. The branches below mirror
-  // `row_getGroupingValue`'s caching contract exactly.
+  // inside this per-row loop.
   const column = table_getColumn(table, columnId) as
     Column_Internal<TFeatures, TData, unknown> | undefined
   const getGroupingValue = column?.columnDef.getGroupingValue
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!
-    let groupingValue
-    if (getGroupingValue) {
-      const cache = (row as any)._groupingValuesCache as
-        Record<string, unknown> | undefined
-      if (cache && hasOwn(cache, columnId)) {
-        groupingValue = cache[columnId]
-      } else if (cache) {
-        groupingValue = cache[columnId] = getGroupingValue(
-          row.original,
-          row.index,
-          row,
-        )
-      }
-    } else {
-      groupingValue = row.getValue(columnId)
-    }
+    const groupingValue = getGroupingValue
+      ? getGroupingValue(row.original, row.index, row)
+      : row.getValue(columnId)
 
     const resKey = `${groupingValue}`
     const previous = groupMap.get(resKey)
