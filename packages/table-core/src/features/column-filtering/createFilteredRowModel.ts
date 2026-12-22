@@ -6,7 +6,10 @@ import {
   getGlobalFilterFn,
 } from '../../core/featureStubs'
 import { filterRows } from './filterRowsUtils'
-import { column_getFilterFn } from './columnFilteringFeature.utils'
+import {
+  EMPTY_FILTER_MAP,
+  column_getFilterFn,
+} from './columnFilteringFeature.utils'
 import type { RowData } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
@@ -85,8 +88,11 @@ export function createFilteredRowModelUnmemoized<
     >
     for (let i = 0; i < flatRows.length; i++) {
       const row = flatRows[i]!
-      row.columnFilters = makeObjectMap()
-      row.columnFiltersMeta = makeObjectMap()
+      // Only rows that an earlier filter pass flagged need a reset
+      if (row.columnFilters !== EMPTY_FILTER_MAP) {
+        row.columnFilters = EMPTY_FILTER_MAP
+        row.columnFiltersMeta = EMPTY_FILTER_MAP
+      }
     }
     return rowModel
   }
@@ -151,7 +157,7 @@ export function createFilteredRowModelUnmemoized<
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
     row.columnFilters = makeObjectMap()
-    row.columnFiltersMeta = makeObjectMap()
+    row.columnFiltersMeta = EMPTY_FILTER_MAP
 
     if (resolvedColumnFilters.length) {
       for (let j = 0; j < resolvedColumnFilters.length; j++) {
@@ -164,10 +170,10 @@ export function createFilteredRowModelUnmemoized<
           id,
           currentColumnFilter.resolvedValue,
           (filterMeta) => {
-            if (!row.columnFiltersMeta) {
+            if (row.columnFiltersMeta === EMPTY_FILTER_MAP) {
               row.columnFiltersMeta = makeObjectMap()
             }
-            row.columnFiltersMeta[id] = filterMeta
+            row.columnFiltersMeta![id] = filterMeta
           },
         )
       }
@@ -184,10 +190,10 @@ export function createFilteredRowModelUnmemoized<
             id,
             currentGlobalFilter.resolvedValue,
             (filterMeta) => {
-              if (!row.columnFiltersMeta) {
+              if (row.columnFiltersMeta === EMPTY_FILTER_MAP) {
                 row.columnFiltersMeta = makeObjectMap()
               }
-              row.columnFiltersMeta[id] = filterMeta
+              row.columnFiltersMeta![id] = filterMeta
             },
           )
         ) {

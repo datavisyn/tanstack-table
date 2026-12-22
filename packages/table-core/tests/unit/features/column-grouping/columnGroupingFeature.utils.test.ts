@@ -258,10 +258,8 @@ describe('row_getGroupingValue', () => {
     expect(row_getGroupingValue(row, 'status')).toBe('a')
   })
 
-  it('should prefer getGroupingValue and cache the result per row', () => {
-    const getGroupingValue = vi.fn((original: Sale) =>
-      original.status.toUpperCase(),
-    )
+  it('should prefer getGroupingValue', () => {
+    const getGroupingValue = (original: Sale) => original.status.toUpperCase()
     const groupColumns: Array<ColumnDef<typeof features, Sale, any>> = [
       { accessorKey: 'status', id: 'status', getGroupingValue },
     ]
@@ -269,8 +267,6 @@ describe('row_getGroupingValue', () => {
     const row = table.getCoreRowModel().rows[0]!
 
     expect(row_getGroupingValue(row, 'status')).toBe('A')
-    expect(row_getGroupingValue(row, 'status')).toBe('A')
-    expect(getGroupingValue).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -1,7 +1,6 @@
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
-  makeObjectMap,
   makeStateUpdater,
 } from '../../utils'
 import { orderColumns } from '../column-ordering/columnOrderingFeature.utils'
@@ -79,10 +78,6 @@ export const columnGroupingFeature: TableFeature = {
         fn: (row, columnId) => row_getGroupingValue(row, columnId),
       },
     })
-  },
-
-  initRowInstanceData: (row) => {
-    ;(row as any)._groupingValuesCache = makeObjectMap()
   },
 
   constructTableAPIs: (table) => {

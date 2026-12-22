@@ -4,6 +4,7 @@ import {
   column_getFacetedRowModel,
   table_getGlobalFacetedRowModel,
 } from './columnFacetingFeature.utils'
+import type { Column } from '../../types/Column'
 import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -27,7 +28,10 @@ export function createFacetedMinMaxValues<
       feature: 'columnFacetingFeature',
       fn: (flatRows) => _createFacetedMinMaxValues(table, columnId, flatRows),
       fnName: 'table.getFacetedMinMaxValues',
-      memoDeps: () => {
+      memoDeps: (): [
+        flatRows: Array<Row<TFeatures, TData>>,
+        column?: Column<TFeatures, TData, unknown>,
+      ] => {
         if (columnId === '__global__') {
           return [
             callMemoOrStaticFn(
@@ -46,6 +50,7 @@ export function createFacetedMinMaxValues<
             column_getFacetedRowModel,
             table,
           ).flatRows,
+          column,
         ]
       },
       table,

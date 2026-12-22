@@ -2,6 +2,7 @@ import {
   cloneState,
   functionalUpdate,
   isFunction,
+  makeObjectMap,
   setStateSlice,
 } from '../../utils'
 import type { CellData, RowData, Updater } from '../../types/type-utils'
@@ -12,6 +13,10 @@ import type {
   ColumnFiltersState,
   FilterFn,
 } from './columnFilteringFeature.types'
+
+// `row.columnFilters` and `row.columnFiltersMeta` of every row without filter flags
+export const EMPTY_FILTER_MAP: Record<string, any> =
+  Object.freeze(makeObjectMap())
 
 /**
  * Creates the default column filter state.

@@ -152,7 +152,7 @@ describe('serializeRowModel -> rebuildRowModel round trip', () => {
     workerTable.baseAtoms.columnFilters.set([{ id: 'status', value: 'single' }])
 
     const model = workerTable.getFilteredRowModel()
-    model.rows[0]!.columnFiltersMeta.status = { rank: 1 }
+    model.rows[0]!.columnFiltersMeta = { status: { rank: 1 } }
     const { payload, rebuilt } = roundTrip(
       workerTable,
       mainTable,

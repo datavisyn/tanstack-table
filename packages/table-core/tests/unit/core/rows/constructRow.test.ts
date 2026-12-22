@@ -35,8 +35,6 @@ describe('constructRow', () => {
     )
 
     expect(row).toBeDefined()
-    expect(row).toHaveProperty('_uniqueValuesCache')
-    expect(row).toHaveProperty('_valuesCache')
     expect(row).toHaveProperty('depth')
     expect(row).toHaveProperty('getDisplayIndex')
     expect(row).toHaveProperty('id')

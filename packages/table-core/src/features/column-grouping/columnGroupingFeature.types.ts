@@ -57,7 +57,6 @@ export interface Column_ColumnGrouping {
 }
 
 export interface Row_ColumnGrouping {
-  _groupingValuesCache: Record<string, any>
   /**
    * Reads the value used to group this row for a column id.
    */

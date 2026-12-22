@@ -114,6 +114,14 @@ function constructColumns<
   const columns = new Array<Column<TFeatures, TData, unknown>>(
     columnDefs.length,
   )
+  const defaultColumnDef = table.getDefaultColumnDef()
+  if (table._columnInstanceCache?.defaultColumnDef !== defaultColumnDef) {
+    table._columnInstanceCache = {
+      defaultColumnDef,
+      columnsByDef: new WeakMap(),
+    }
+  }
+  const { columnsByDef } = table._columnInstanceCache
 
   for (let i = 0; i < columnDefs.length; i++) {
     if (!(i in columnDefs)) {
@@ -121,6 +129,12 @@ function constructColumns<
     }
 
     const columnDef = columnDefs[i]!
+    const cached = columnsByDef.get(columnDef)
+    if (cached && cached.parent === parent && cached.depth === depth) {
+      columns[i] = cached
+      continue
+    }
+
     const column = constructColumn(table, columnDef, depth, parent)
     const groupingColumnDef = columnDef as GroupColumnDef<
       TFeatures,
@@ -131,6 +145,7 @@ function constructColumns<
     column.columns = groupingColumnDef.columns
       ? constructColumns(table, groupingColumnDef.columns, column, depth + 1)
       : []
+    columnsByDef.set(columnDef, column)
     columns[i] = column
   }
 
@@ -270,7 +285,14 @@ export function table_getColumn<
   table: Table_Internal<TFeatures, TData>,
   columnId: string,
 ): Column<TFeatures, TData, unknown> | undefined {
-  const column = table.getAllFlatColumnsById()[columnId]
+  const columnDefs = table.options.columns
+  if (table._columnsByIdCache?.columnDefs !== columnDefs) {
+    table._columnsByIdCache = {
+      columnDefs,
+      columnsById: table.getAllFlatColumnsById(),
+    }
+  }
+  const column = table._columnsByIdCache.columnsById[columnId]
 
   if (process.env.NODE_ENV === 'development' && !column) {
     console.warn(`[Table] Column with id '${columnId}' does not exist.`)

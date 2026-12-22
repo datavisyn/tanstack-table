@@ -1,4 +1,4 @@
-import { cloneState, hasOwn, setStateSlice } from '../../utils'
+import { cloneState, setStateSlice } from '../../utils'
 import type { Column_Internal } from '../../types/Column'
 import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -192,7 +192,7 @@ export function row_getIsGrouped<
 }
 
 /**
- * Reads and caches this row's grouping value for a column.
+ * Reads this row's grouping value for a column.
  *
  * `columnDef.getGroupingValue` wins when provided; otherwise the normal row
  * accessor value is used.
@@ -206,10 +206,6 @@ export function row_getGroupingValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData> & Partial<Row_ColumnGrouping>, columnId: string) {
-  if (row._groupingValuesCache && hasOwn(row._groupingValuesCache, columnId)) {
-    return row._groupingValuesCache[columnId]
-  }
-
   const column = row.table.getColumn(columnId) as Column_Internal<
     TFeatures,
     TData
@@ -219,15 +215,7 @@ export function row_getGroupingValue<
     return row.getValue(columnId)
   }
 
-  if (row._groupingValuesCache) {
-    row._groupingValuesCache[columnId] = column.columnDef.getGroupingValue(
-      row.original,
-      row.index,
-      row,
-    )
-  }
-
-  return row._groupingValuesCache?.[columnId]
+  return column.columnDef.getGroupingValue(row.original, row.index, row)
 }
 
 /**

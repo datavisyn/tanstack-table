@@ -1,10 +1,10 @@
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
-  makeObjectMap,
   makeStateUpdater,
 } from '../../utils'
 import {
+  EMPTY_FILTER_MAP,
   column_getAutoFilterFn,
   column_getCanFilter,
   column_getFilterFn,
@@ -69,9 +69,9 @@ export const columnFilteringFeature: TableFeature = {
     })
   },
 
-  initRowInstanceData: (row) => {
-    ;(row as any).columnFilters = makeObjectMap()
-    ;(row as any).columnFiltersMeta = makeObjectMap()
+  assignRowPrototype: (prototype) => {
+    prototype.columnFilters = EMPTY_FILTER_MAP
+    prototype.columnFiltersMeta = EMPTY_FILTER_MAP
   },
 
   constructTableAPIs: (table) => {
