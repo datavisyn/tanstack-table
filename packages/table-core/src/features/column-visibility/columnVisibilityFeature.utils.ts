@@ -1,3 +1,4 @@
+import { orderByColumnPinning } from '../../core/featureStubs'
 import {
   callMemoOrStaticFn,
   cloneState,
@@ -5,19 +6,18 @@ import {
   makeObjectMap,
   setStateSlice,
 } from '../../utils'
-import { orderByColumnPinning } from '../../core/featureStubs'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
 import type { Cell } from '../../types/Cell'
 import type { Column_Internal } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   ColumnDef_ColumnVisibility,
   ColumnGroupMode,
   ColumnGroupModesState,
   ColumnVisibilityState,
 } from './columnVisibilityFeature.types'
-import type { Row } from '../../types/Row'
 
 /**
  * Creates the default column visibility state.
@@ -179,7 +179,8 @@ export function column_getIsHiddenByGroupMode<
   }
 
   let ancestor = column.parent as
-    Column_Internal<TFeatures, TData, unknown> | undefined
+    | Column_Internal<TFeatures, TData, unknown>
+    | undefined
   while (ancestor) {
     const mode = hasOwn(groupModes, ancestor.id)
       ? groupModes[ancestor.id]
